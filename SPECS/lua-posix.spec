@@ -6,7 +6,7 @@
 
 Name:           lua-posix
 Version:        35.0
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        A POSIX library for Lua
 License:        MIT
 URL:            http://luaforge.net/projects/luaposix/
@@ -15,15 +15,20 @@ BuildRequires:  gcc
 BuildRequires:  lua-devel
 %{?lua_requires}
 
+# Fixes passing LDFLAGS into the build, in upstream release 35.1
+# https://github.com/luaposix/luaposix/commit/4788eba65956aa9347bbb5856c9208888a20330b
+Patch0: propagate_ldflags.patch
+
 %description
 This is a POSIX library for Lua which provides access to many POSIX features
 to Lua programs.
 
 %prep
 %setup -q -n luaposix-%{version}
+%patch0 -p1
 
 %build
-build-aux/luke CFLAGS="%build_cflags"
+build-aux/luke CFLAGS="%build_cflags" LDFLAGS="%build_ldflags"
 
 
 %install
@@ -42,6 +47,11 @@ build-aux/luke install PREFIX=%{buildroot}%{_prefix} INST_LIBDIR=%{buildroot}%{l
 
 
 %changelog
+* Mon Feb 14 2022 Andrew Hughes <gnu.andrew@redhat.com> - 35.0-6
+- Pass LDFLAGS to the build so RPM linker flags are used and annocheck passes.
+- Add patch from upstream to fix propagation of LDFLAGS into build system.
+- Resolves: rhbz#2044879
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 35.0-5
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
